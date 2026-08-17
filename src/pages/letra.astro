@@ -1,0 +1,393 @@
+---
+import WordStage from '../components/WordStage.tsx';
+import HeroNav from '../components/HeroNav.astro';
+
+/**
+ * Hero 05 — sin foto: aquí el hero es la tipografía. Una palabra cambia por
+ * otra volteando letra a letra, con la mecánica del «flip fade text» de
+ * VengenceUI, resuelta en CSS.
+ */
+const LEAD = 'el bosque';
+const WORDS = ['RESPIRA', 'RECUERDA', 'INSISTE', 'ESPERA', 'FLORECE', 'VUELVE'];
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>El bosque respira — hero tipográfico</title>
+    <meta
+      name="description"
+      content="Hero experimental: una palabra sustituye a otra volteando letra a letra, con desenfoque y escalonado, sólo con CSS."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  </head>
+
+  <body class="letra">
+    <main class="hero">
+      <div class="grid" aria-hidden="true"></div>
+      <div class="beam" aria-hidden="true"></div>
+
+      <header class="top">
+        <a class="top__brand" href="/">
+          <span class="top__dot"></span>
+          <span>colección de heros</span>
+        </a>
+        <p class="top__tag">05 — tipografía</p>
+      </header>
+
+      <WordStage client:load lead={LEAD} words={WORDS} hold={2600} />
+
+      <p class="hint">
+        <span class="hint__pointer">pasa el cursor para retener la palabra · pulsa para adelantarla</span>
+        <span class="hint__touch">toca para adelantar la palabra</span>
+      </p>
+
+      <footer class="foot">
+        <p>
+          Cada letra es un elemento con su índice en <code>--i</code>: el retardo
+          sale de ahí, así que el escalonado no cuesta ni un temporizador.
+        </p>
+      </footer>
+
+      <HeroNav slug="letra" />
+    </main>
+
+    <style is:global>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@1,400;1,500&display=swap');
+
+      :root {
+        --ink: #f4f1ea;
+        --muted: rgba(244, 241, 234, 0.55);
+        --bg: #08090c;
+        --accent: #d8a24a;
+        color-scheme: dark;
+      }
+
+      * {
+        box-sizing: border-box;
+        font-family: 'Inter', sans-serif;
+      }
+      .font-playfair {
+        font-family: 'Playfair Display', serif;
+      }
+
+      html,
+      body {
+        margin: 0;
+      }
+      .letra {
+        background: var(--bg);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .hero {
+        position: relative;
+        min-height: 100vh;
+        min-height: 100dvh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: clamp(1.5rem, 5vw, 4.5rem);
+      }
+
+      /* --- fondo ----------------------------------------------------------- */
+      /* una retícula muy tenue: da escala al tipo grande sin competir con él */
+      .grid {
+        position: absolute;
+        inset: -1px;
+        background-image:
+          linear-gradient(rgba(244, 241, 234, 0.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(244, 241, 234, 0.045) 1px, transparent 1px);
+        background-size: clamp(48px, 7vw, 92px) clamp(48px, 7vw, 92px);
+        mask-image: radial-gradient(120% 80% at 50% 45%, #000 20%, transparent 85%);
+        -webkit-mask-image: radial-gradient(120% 80% at 50% 45%, #000 20%, transparent 85%);
+      }
+      /* un barrido de luz lentísimo, para que el negro no quede muerto */
+      .beam {
+        position: absolute;
+        inset: -30% -60%;
+        background: radial-gradient(
+          40% 55% at 50% 50%,
+          rgba(216, 162, 74, 0.12) 0%,
+          rgba(216, 162, 74, 0.04) 45%,
+          transparent 72%
+        );
+        animation: beam 22s ease-in-out infinite alternate;
+      }
+      @keyframes beam {
+        from {
+          transform: translate3d(-12%, -6%, 0);
+        }
+        to {
+          transform: translate3d(14%, 8%, 0);
+        }
+      }
+
+      /* --- rótulos --------------------------------------------------------- */
+      .top,
+      .foot {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        justify-content: space-between;
+        gap: 1.5rem;
+        font-size: 0.72rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .top {
+        position: absolute;
+        top: clamp(1.5rem, 5vw, 3rem);
+        left: clamp(1.5rem, 5vw, 4.5rem);
+        right: clamp(1.5rem, 5vw, 4.5rem);
+      }
+      .top__brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6em;
+        color: inherit;
+        text-decoration: none;
+        transition: color 0.25s ease;
+      }
+      .top__brand:hover {
+        color: var(--ink);
+      }
+      .top__dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+      .top__tag {
+        margin: 0;
+      }
+
+      .foot {
+        position: absolute;
+        left: clamp(1.5rem, 5vw, 4.5rem);
+        right: clamp(1.5rem, 5vw, 4.5rem);
+        bottom: clamp(1.2rem, 4vw, 2.5rem);
+        max-width: 62rem;
+        align-items: flex-end;
+      }
+      .foot p {
+        margin: 0;
+        max-width: 34ch;
+        line-height: 1.7;
+        letter-spacing: 0.08em;
+        text-transform: none;
+        font-size: 0.78rem;
+      }
+      .foot code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.9em;
+        color: var(--accent);
+      }
+      /* la pista va centrada bajo el escenario: abajo a la derecha vive el
+         control de la colección y se pisaban */
+      .hint {
+        position: relative;
+        z-index: 2;
+        margin: clamp(1.5rem, 5vh, 3rem) 0 0;
+        text-align: center;
+        font-size: 0.66rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: rgba(244, 241, 234, 0.38);
+      }
+      .hint__touch {
+        display: none;
+      }
+      @media (hover: none) {
+        .hint__pointer {
+          display: none;
+        }
+        .hint__touch {
+          display: inline;
+        }
+      }
+      @media (max-width: 860px) {
+        .foot {
+          display: none;
+        }
+      }
+
+      /* --- escenario ------------------------------------------------------- */
+      .stage {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: clamp(1rem, 3vh, 2rem);
+      }
+
+      .stage__count {
+        display: flex;
+        align-items: center;
+        gap: 0.6em;
+        margin: 0;
+        font-size: 0.72rem;
+        letter-spacing: 0.24em;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .stage__n {
+        color: var(--accent);
+      }
+      .stage__slash {
+        opacity: 0.4;
+      }
+
+      .stage__line {
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: clamp(0.2rem, 1vh, 0.6rem);
+        text-align: center;
+      }
+      .stage__lead {
+        font-style: italic;
+        font-weight: 400;
+        font-size: clamp(1.4rem, 4vw, 2.6rem);
+        letter-spacing: -0.02em;
+        color: var(--muted);
+      }
+
+      /* --- el volteo ------------------------------------------------------- */
+      .ff {
+        display: inline-block;
+        perspective: 800px;
+        cursor: pointer;
+        font-weight: 800;
+        /* la palabra más larga de la lista manda: a 12vw «RECUERDA» tocaba los
+           bordes */
+        font-size: clamp(2.2rem, 9.5vw, 7.5rem);
+        line-height: 1;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      /* la palabra de verdad, para lectores de pantalla: las letras sueltas de
+         al lado no se leen como palabra */
+      .ff__reader {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .ff__letters {
+        display: flex;
+        justify-content: center;
+        gap: 0.06em;
+        transform-style: preserve-3d;
+      }
+      .ff__c {
+        display: inline-block;
+        will-change: transform, opacity, filter;
+      }
+
+      @keyframes ffIn {
+        from {
+          opacity: 0;
+          transform: rotateX(90deg) translateY(20px);
+          filter: blur(10px);
+        }
+        to {
+          opacity: 1;
+          transform: rotateX(0) translateY(0);
+          filter: blur(0);
+        }
+      }
+      @keyframes ffOut {
+        from {
+          opacity: 1;
+          transform: rotateX(0) translateY(0);
+          filter: blur(0);
+        }
+        to {
+          opacity: 0;
+          transform: rotateX(-90deg) translateY(-20px);
+          filter: blur(10px);
+        }
+      }
+      /* el retardo sale del índice de la letra: el escalonado es una
+         multiplicación, no una cola de temporizadores */
+      .ff[data-phase='in'] .ff__c {
+        animation: ffIn var(--in) cubic-bezier(0.2, 0.65, 0.3, 0.9) both;
+        animation-delay: calc(var(--i) * var(--in-stag));
+      }
+      .ff[data-phase='out'] .ff__c {
+        animation: ffOut var(--out) ease-in both;
+        animation-delay: calc(var(--i) * var(--out-stag));
+      }
+
+      /* --- raíl del tiempo ------------------------------------------------- */
+      .stage__rail {
+        width: min(320px, 60vw);
+        height: 1px;
+        background: rgba(244, 241, 234, 0.14);
+        overflow: hidden;
+      }
+      .stage__rail span {
+        display: block;
+        height: 100%;
+        width: 100%;
+        background: var(--accent);
+        transform-origin: 0 50%;
+        animation: rail var(--hold) linear both;
+      }
+      @keyframes rail {
+        from {
+          transform: scaleX(0);
+        }
+        to {
+          transform: scaleX(1);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .beam {
+          animation: none;
+        }
+        .stage__rail span {
+          animation: none;
+          transform: scaleX(1);
+        }
+        /* sin giros ni desenfoque: la palabra entra y sale a secas */
+        .ff[data-phase='in'] .ff__c,
+        .ff[data-phase='out'] .ff__c {
+          animation-name: none;
+          filter: none;
+          transform: none;
+        }
+        .ff[data-phase='out'] .ff__c {
+          opacity: 0;
+          transition: opacity 0.2s linear;
+        }
+      }
+
+      .letra .heronav {
+        --ink: #f4f1ea;
+        --accent: #d8a24a;
+        z-index: 3;
+      }
+      @media (orientation: portrait) {
+        body.letra .heronav {
+          top: auto;
+          bottom: clamp(1.2rem, 4vw, 2.5rem);
+          left: auto;
+        }
+      }
+    </style>
+  </body>
+</html>

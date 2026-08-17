@@ -1,0 +1,126 @@
+---
+import { experiments } from '../data/experiments';
+
+/** Control de navegación entre heros. Sólo enlaces: funciona sin JS. */
+type Props = { slug: string };
+const { slug } = Astro.props;
+
+const i = experiments.findIndex((e) => e.slug === slug);
+const prev = experiments[(i - 1 + experiments.length) % experiments.length];
+const next = experiments[(i + 1) % experiments.length];
+const single = experiments.length < 2;
+---
+
+<nav class="heronav" aria-label="Experimentos">
+  <a class="heronav__index" href="/">índice</a>
+
+  <ol class="heronav__dots">
+    {
+      experiments.map((e) => (
+        <li>
+          {e.ready ? (
+            <a
+              href={`/${e.slug}`}
+              aria-current={e.slug === slug ? 'page' : undefined}
+              aria-label={`${e.n}. ${e.title}`}
+              data-current={e.slug === slug}
+            >
+              {String(e.n).padStart(2, '0')}
+            </a>
+          ) : (
+            <span aria-label={`${e.n}. en obra`} data-pending>
+              {String(e.n).padStart(2, '0')}
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+
+  {
+    !single && (
+      <div class="heronav__arrows">
+        <a href={`/${prev.slug}`} rel="prev" aria-label={`Anterior: ${prev.title}`} data-nav="prev">
+          ←
+        </a>
+        <a href={`/${next.slug}`} rel="next" aria-label={`Siguiente: ${next.title}`} data-nav="next">
+          →
+        </a>
+      </div>
+    )
+  }
+</nav>
+
+<script>
+  // Las flechas del teclado hacen lo mismo que los enlaces, salvo mientras se escribe.
+  document.addEventListener('keydown', (ev) => {
+    if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    const el = document.activeElement as HTMLElement | null;
+    if (el && (el.isContentEditable || /^(input|textarea|select)$/i.test(el.tagName))) return;
+
+    const dir = ev.key === 'ArrowLeft' ? 'prev' : ev.key === 'ArrowRight' ? 'next' : null;
+    if (!dir) return;
+    const link = document.querySelector<HTMLAnchorElement>(`[data-nav="${dir}"]`);
+    if (link) location.href = link.href;
+  });
+</script>
+
+<style>
+  .heronav {
+    position: absolute;
+    z-index: 3;
+    right: clamp(1.5rem, 5vw, 4.5rem);
+    bottom: clamp(1.2rem, 4vw, 2.5rem);
+    display: flex;
+    align-items: center;
+    gap: clamp(0.8rem, 2vw, 1.5rem);
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .heronav a,
+  .heronav span {
+    color: rgba(246, 244, 239, 0.5);
+    text-decoration: none;
+    transition: color 0.25s ease;
+  }
+  .heronav a:hover,
+  .heronav a:focus-visible {
+    color: var(--ink);
+  }
+
+  .heronav__dots {
+    display: flex;
+    gap: 0.75em;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .heronav__dots [data-current='true'] {
+    color: var(--accent);
+  }
+  .heronav__dots [data-pending] {
+    color: rgba(246, 244, 239, 0.22);
+    text-decoration: line-through;
+  }
+
+  .heronav__arrows {
+    display: flex;
+    gap: 0.6em;
+    padding-left: clamp(0.8rem, 2vw, 1.5rem);
+    border-left: 1px solid rgba(246, 244, 239, 0.18);
+    font-size: 0.95rem;
+    line-height: 1;
+  }
+
+  /* en vertical el pie lo ocupa el texto del hero: el control se va arriba */
+  @media (orientation: portrait) {
+    .heronav {
+      top: clamp(1.2rem, 4vw, 2.5rem);
+      bottom: auto;
+      left: clamp(1.5rem, 5vw, 4.5rem);
+      justify-content: space-between;
+    }
+  }
+</style>

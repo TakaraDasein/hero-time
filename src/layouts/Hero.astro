@@ -1,0 +1,254 @@
+---
+import HeroNav from '../components/HeroNav.astro';
+import { bySlug } from '../data/experiments';
+
+/**
+ * Chasis común a todos los heros: tokens, tipografía, la capa de texto y el
+ * control de navegación. Lo propio de cada técnica (su canvas, sus capas) va en
+ * la página, dentro del slot.
+ */
+type Props = {
+  slug: string;
+  description: string;
+  /** póster CSS del hero: sostiene la página mientras carga, y es el hero entero sin JS */
+  poster: string;
+  /** punto focal del póster (`background-position`) */
+  focus?: string;
+};
+
+const { slug, description, poster, focus = '50% 35%' } = Astro.props;
+const experiment = bySlug(slug);
+const title = experiment ? `${experiment.title} — bichito` : 'bichito';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <slot name="head" />
+  </head>
+  <body>
+    <main class="hero" style={`--hero-poster: url('${poster}'); --hero-focus: ${focus};`}>
+      <slot />
+
+      <div class="hero__scrim" aria-hidden="true"></div>
+
+      <header class="hero__copy">
+        <slot name="copy" />
+      </header>
+
+      <footer class="hero__meta">
+        <slot name="meta" />
+      </footer>
+
+      <HeroNav slug={slug} />
+    </main>
+
+    <style is:global>
+      :root {
+        --ink: #f6f4ef;
+        --muted: rgba(246, 244, 239, 0.62);
+        --bg: #0b0d0c;
+        --accent: #b9e4c9;
+        color-scheme: dark;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          ui-sans-serif, system-ui, 'Segoe UI', Inter, Helvetica, Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .hero {
+        position: relative;
+        min-height: 100svh;
+        overflow: hidden;
+        isolation: isolate;
+        background: var(--hero-poster) var(--hero-focus) / cover no-repeat var(--bg);
+      }
+
+      .hero__scrim {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(120% 90% at 78% 8%, transparent 40%, rgba(6, 10, 8, 0.72) 100%),
+          linear-gradient(
+            185deg,
+            rgba(6, 10, 8, 0.5) 0%,
+            transparent 32%,
+            transparent 55%,
+            rgba(6, 10, 8, 0.86) 100%
+          );
+      }
+
+      /* --- tipografía ---------------------------------------------------- */
+      .hero__copy {
+        position: relative;
+        z-index: 2;
+        max-width: min(58ch, 92vw);
+        padding: clamp(1.5rem, 5vw, 4.5rem);
+        padding-top: clamp(2.5rem, 10vh, 8rem);
+      }
+
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 0.6em;
+        margin: 0 0 clamp(1rem, 4vh, 2rem);
+        font-size: 0.78rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+
+      .hero h1 {
+        margin: 0;
+        /* el término en vh evita que en pantallas anchas y bajas el titular
+           empuje al texto fuera del hero */
+        font-size: clamp(3rem, min(12vw, 17vh), 8.5rem);
+        line-height: 0.86;
+        letter-spacing: -0.045em;
+        font-weight: 660;
+        text-wrap: balance;
+      }
+      .line {
+        display: block;
+        animation: rise 1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      }
+      .line:nth-child(2) {
+        animation-delay: 0.08s;
+      }
+      .line:nth-child(3) {
+        animation-delay: 0.16s;
+      }
+      .line--alt {
+        font-style: italic;
+        font-weight: 400;
+        color: var(--accent);
+      }
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(0.35em);
+        }
+      }
+
+      .lede {
+        margin: clamp(1.2rem, 4vh, 2rem) 0 0;
+        max-width: 42ch;
+        font-size: clamp(0.98rem, 1.5vw, 1.15rem);
+        line-height: 1.55;
+        color: var(--muted);
+      }
+
+      .hint {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6em;
+        margin: clamp(1.5rem, 5vh, 2.5rem) 0 0;
+        padding: 0.5em 0.95em;
+        border: 1px solid rgba(246, 244, 239, 0.18);
+        border-radius: 999px;
+        font-size: 0.78rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+        backdrop-filter: blur(6px);
+      }
+      .hint__touch {
+        display: none;
+      }
+      @media (hover: none) {
+        .hint__pointer {
+          display: none;
+        }
+        .hint__touch {
+          display: inline;
+        }
+      }
+      .hint__cursor {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex: 0 0 auto;
+        margin-right: 0.5em;
+        border: 1px solid var(--accent);
+        animation: drift 3.6s ease-in-out infinite;
+      }
+      @keyframes drift {
+        50% {
+          transform: translateX(7px);
+        }
+      }
+
+      .hero__meta {
+        position: absolute;
+        z-index: 2;
+        left: 0;
+        bottom: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: clamp(1rem, 4vw, 2.5rem);
+        padding: clamp(1.2rem, 4vw, 2.5rem) clamp(1.5rem, 5vw, 4.5rem);
+        font-size: 0.72rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: rgba(246, 244, 239, 0.45);
+      }
+
+      /* en vertical la imagen se sube y el texto se apoya abajo, sobre el degradado */
+      @media (orientation: portrait) {
+        .hero {
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-end;
+          background-position: 50% 22%;
+        }
+        .hero__copy {
+          padding-bottom: clamp(4.5rem, 14vh, 8rem);
+        }
+        .hero__meta {
+          display: none;
+        }
+        .hero__scrim {
+          background:
+            radial-gradient(90% 40% at 50% 12%, rgba(6, 10, 8, 0.5), transparent 70%),
+            linear-gradient(
+              180deg,
+              rgba(6, 10, 8, 0.45) 0%,
+              transparent 28%,
+              rgba(6, 10, 8, 0.72) 58%,
+              rgba(6, 10, 8, 0.94) 100%
+            );
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .line,
+        .hint__cursor {
+          animation: none;
+        }
+      }
+    </style>
+  </body>
+</html>

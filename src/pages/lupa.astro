@@ -1,0 +1,107 @@
+---
+import Hero from '../layouts/Hero.astro';
+import LensReveal from '../components/LensReveal.tsx';
+
+/**
+ * Assets en `public/media/2-hero/`:
+ *   video.mp4   el clip vivo, lo que se ve dentro de la lente
+ *   still.jpg   la imagen congelada que cubre el hero (opcional: si falta, se
+ *               usa el primer fotograma del vídeo)
+ *   poster.jpg  el póster de carga y la tarjeta del índice
+ */
+---
+
+<Hero
+  slug="lupa"
+  description="Hero experimental: una imagen congelada que sólo se levanta bajo una lente de vidrio que sigue al cursor."
+  poster="/media/2-hero/planet-dead.jpeg"
+>
+  <Fragment slot="head">
+    <link rel="preload" as="image" href="/media/2-hero/planet-dead.jpeg" />
+    <link rel="preload" as="fetch" href="/media/2-hero/planeta-life.mp4" crossorigin />
+  </Fragment>
+
+  <LensReveal
+    client:load
+    still="/media/2-hero/planet-dead.jpeg"
+    video="/media/2-hero/planeta-life.mp4"
+    poster="/media/2-hero/planet-dead.jpeg"
+    alt="Escena congelada; bajo una lente que sigue al cursor, la misma escena sigue viva"
+    radius={0.22}
+    zoom={1.6}
+    ior={1.42}
+  />
+
+  <Fragment slot="copy">
+    <p class="eyebrow"><span class="dot"></span> experimento 02 · lupa</p>
+    <h1>
+      <span class="line">Lo que</span>
+      <span class="line line--alt">hay</span>
+      <span class="line">debajo</span>
+    </h1>
+    <p class="lede">
+      El planeta está muerto y quieto. Bajo el cursor se abre un disco de vidrio
+      y, sólo ahí, sigue vivo: el vídeo se muestrea refractado, así que el centro
+      magnifica y el borde estira.
+    </p>
+    <p class="hint" aria-hidden="true">
+      <span class="hint__cursor"></span>
+      <span class="hint__pointer">pasá el cursor</span>
+      <span class="hint__touch">arrastrá el dedo</span>
+    </p>
+  </Fragment>
+
+  <Fragment slot="meta">
+    <span>imagen congelada</span>
+    <span>vídeo bajo la lente</span>
+    <span>webgl</span>
+  </Fragment>
+</Hero>
+
+<style is:global>
+  /* --- capa de la lente --------------------------------------------------- */
+  .lens {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+    /* el cursor del sistema estorba a la lente: se esconde sobre el hero */
+    cursor: none;
+  }
+  .lens[data-ready='true'] {
+    opacity: 1;
+  }
+  .lens__canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  /* el <video> alimenta al canvas: sigue en el layout para que no se estrangule
+     la decodificación, pero nunca se ve */
+  .lens__source {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* el texto sí recupera el cursor: ahí se lee y se hace clic */
+  .hero__copy,
+  .heronav {
+    cursor: auto;
+  }
+
+  @media (hover: none) {
+    .lens {
+      cursor: auto;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lens {
+      transition: none;
+    }
+  }
+</style>

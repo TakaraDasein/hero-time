@@ -1,0 +1,83 @@
+---
+import Hero from '../layouts/Hero.astro';
+import BichitoGaze from '../components/BichitoGaze.tsx';
+---
+
+<Hero
+  slug="mirada"
+  description="Hero experimental: una imagen fija en la que sólo giran los ojos, siguiendo al cursor."
+  poster="/media/poster.jpg"
+>
+  <Fragment slot="head">
+    <link rel="preload" as="image" href="/media/bichito.webp" />
+    <link rel="preload" as="fetch" href="/media/fondo.mp4" crossorigin />
+  </Fragment>
+
+  <BichitoGaze
+    client:load
+    fg="/media/bichito.webp"
+    bg="/media/fondo.mp4"
+    poster="/media/poster.jpg"
+    alt="Bichito peludo sentado en un prado junto a un arroyo; sus ojos siguen al cursor"
+  />
+
+  <Fragment slot="copy">
+    <p class="eyebrow"><span class="dot"></span> experimento 01 · mirada</p>
+    <h1>
+      <span class="line">Te</span>
+      <span class="line line--alt">está</span>
+      <span class="line">mirando</span>
+    </h1>
+    <p class="lede">
+      El prado corre en bucle por detrás. El bichito es un fotograma quieto, y
+      sus ojos son esferas que reproyectan los píxeles reales del render hacia
+      donde mirás.
+    </p>
+    <p class="hint" aria-hidden="true">
+      <span class="hint__cursor"></span>
+      <span class="hint__pointer">mové el cursor</span>
+      <span class="hint__touch">arrastrá el dedo</span>
+    </p>
+  </Fragment>
+
+  <Fragment slot="meta">
+    <span>fondo en bucle</span>
+    <span>bicho quieto</span>
+    <span>canvas 2d</span>
+  </Fragment>
+</Hero>
+
+<style is:global>
+  /* --- capa de imagen: canvas que compone fondo + bichito + ojos ---------- */
+  .gaze {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+  .gaze[data-ready='true'] {
+    opacity: 1;
+  }
+  .gaze__canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  /* el <video> alimenta al canvas: sigue en el layout para que no se estrangule
+     la decodificación, pero nunca se ve */
+  .gaze__source {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gaze {
+      transition: none;
+    }
+  }
+</style>

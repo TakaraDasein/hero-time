@@ -1,0 +1,823 @@
+---
+import GardenParallax from '../components/GardenParallax.tsx';
+import HeroNav from '../components/HeroNav.astro';
+
+/**
+ * Hero 04 — misma gramática de marca que Lithos (nav fija con pill, wordmark en
+ * Playfair itálica, foco que revela una segunda escena), pero la escena ya no es
+ * una foto plana: cada una va partida en tres capas que se mueven a distinta
+ * velocidad con el puntero.
+ *
+ * Las capas las genera `tools/build_3hero_layers.py` a partir de las dos fotos
+ * originales del hero 03.
+ */
+const BASE = {
+  fig: '/media/3-hero/perso-sin-fig.webp',
+  near: '/media/3-hero/perso-sin-near.webp',
+  tile: '/media/3-hero/perso-sin-tile.webp',
+};
+const REVEAL = {
+  fig: '/media/3-hero/perso-planta-fig.webp',
+  near: '/media/3-hero/perso-planta-near.webp',
+  tile: '/media/3-hero/perso-planta-tile.webp',
+};
+
+const NAW = ['Herbario', 'Especies', 'Campo', 'Archivo'];
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sylvarium — lo que el campo recuerda</title>
+    <meta
+      name="description"
+      content="Hero experimental: dos escenas partidas en capas, parallax con el puntero y un foco que revela la versión viva de la figura."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="image" href={BASE.fig} />
+    <link rel="preload" as="image" href={BASE.near} />
+  </head>
+
+  <body class="sylva">
+    <nav class="nav">
+      <a class="nav__brand" href="/">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4" aria-hidden="true">
+          <path d="M12 22V8" />
+          <path d="M12 12C12 12 6 11 5 5c6 0 7 7 7 7Z" />
+          <path d="M12 10c0 0 1-6 7-6-1 6-7 6-7 6Z" />
+        </svg>
+        <span class="nav__word font-playfair">Sylvarium</span>
+      </a>
+
+      <div class="nav__pill">
+        <button type="button" class="nav__item nav__item--active">Colección</button>
+        {NAW.map((label) => <button type="button" class="nav__item">{label}</button>)}
+      </div>
+
+      <button type="button" class="nav__burger" aria-label="Menú">
+        <span></span><span></span>
+      </button>
+    </nav>
+
+    <section class="hero">
+      <GardenParallax
+        client:load
+        base={BASE}
+        reveal={REVEAL}
+        radius={300}
+        apparition="/media/3-hero/12w.webp"
+        alt="Figura encapuchada con bastón sobre una ladera de flores; bajo el foco del cursor aparece cubierta de hojas y enredaderas"
+      />
+
+      <div class="note note--left hero-anim hero-fade" style="animation-delay: 0.7s">
+        <p>
+          Quien se queda quieto el tiempo suficiente deja de ser visita. El musgo
+          sube por el bastón, la capucha florece y el campo termina de adoptarlo.
+        </p>
+      </div>
+
+      <div class="note note--right hero-anim hero-fade" style="animation-delay: 0.85s">
+        <p>
+          Mueve el cursor: la escena se abre en capas y, dentro del foco, la
+          figura ya está siendo jardín.
+        </p>
+        <button type="button" class="cta">Entrar al herbario</button>
+      </div>
+
+      <button type="button" class="sound" data-sound aria-pressed="false" aria-label="Poner la música">
+        <span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="sound__label">música</span>
+      </button>
+
+      <audio data-theme loop preload="none">
+        <source src="/media/3-hero/sylvarium.ogg" type="audio/ogg" />
+        <source src="/media/3-hero/sylvarium.mp3" type="audio/mpeg" />
+      </audio>
+
+      <HeroNav slug="jardin" />
+    </section>
+
+    <style is:global>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@1,400;1,500;1,600&display=swap');
+
+      * {
+        box-sizing: border-box;
+        font-family: 'Inter', sans-serif;
+      }
+      .font-playfair {
+        font-family: 'Playfair Display', serif;
+      }
+
+      html,
+      body {
+        margin: 0;
+      }
+      .sylva {
+        min-height: 100vh;
+        background: #05070a;
+        letter-spacing: -0.02em;
+        color-scheme: dark;
+      }
+
+      /* --- escena ---------------------------------------------------------- */
+      .hero {
+        position: relative;
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+        background: #05070a;
+      }
+
+      .gp {
+        position: absolute;
+        inset: 0;
+        --x: -999px;
+        --y: -999px;
+        --px: 0px;
+        --py: 0px;
+      }
+
+      .gp__stack {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      /* el foco: las paradas del degradado son las que marcan el borde blando */
+      .gp__stack--reveal {
+        -webkit-mask-image: radial-gradient(
+          circle var(--r) at var(--x) var(--y),
+          rgba(255, 255, 255, 1) 0%,
+          rgba(255, 255, 255, 1) 38%,
+          rgba(255, 255, 255, 0.78) 58%,
+          rgba(255, 255, 255, 0.42) 74%,
+          rgba(255, 255, 255, 0.12) 88%,
+          rgba(255, 255, 255, 0) 100%
+        );
+        mask-image: radial-gradient(
+          circle var(--r) at var(--x) var(--y),
+          rgba(255, 255, 255, 1) 0%,
+          rgba(255, 255, 255, 1) 38%,
+          rgba(255, 255, 255, 0.78) 58%,
+          rgba(255, 255, 255, 0.42) 74%,
+          rgba(255, 255, 255, 0.12) 88%,
+          rgba(255, 255, 255, 0) 100%
+        );
+      }
+
+      /* --- ambiente generado ------------------------------------------------
+         No hay foto de fondo: si la hubiera, su rectángulo se vería recortado
+         contra el negro de la página y la figura parecería pegada encima. El
+         fondo son degradados, y la profundidad la dan las partículas. */
+      .gp__sky {
+        position: absolute;
+        inset: 0;
+        /* nada de resplandor alto: un radial ahí arriba se leía como un óvalo
+           de luz pegado detrás de la figura */
+        background:
+          radial-gradient(140% 70% at 50% 104%, var(--sky-ground) 0%, transparent 62%),
+          linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-bot) 100%);
+      }
+      /* niebla baja: dos manchas anchas que van y vienen, para que el suelo no
+         nazca de un borde limpio */
+      .gp__haze {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(60% 30% at 30% 88%, var(--haze) 0%, transparent 70%),
+          radial-gradient(55% 26% at 74% 94%, var(--haze) 0%, transparent 70%);
+        filter: blur(14px);
+        animation: hazeDrift 26s ease-in-out infinite;
+      }
+      .gp__stack--base {
+        --sky-ground: rgba(30, 48, 30, 0.75);
+        --sky-top: #070b10;
+        --sky-mid: #0a0f12;
+        --sky-bot: #04070a;
+        --haze: rgba(150, 175, 165, 0.12);
+        --dust: 226, 236, 240;
+      }
+      /* la escena viva sólo tiñe de verde, apenas: antes iluminaba, y el foco
+         parecía una linterna en vez de una lente */
+      .gp__stack--reveal {
+        --sky-ground: rgba(30, 54, 32, 0.72);
+        --sky-top: #060a0b;
+        --sky-mid: #08110d;
+        --sky-bot: #030705;
+        --haze: rgba(150, 190, 150, 0.1);
+        --dust: 214, 240, 190;
+      }
+
+      /* caja con la proporción de la foto original: dentro, cada capa se coloca
+         por porcentaje y todas casan como si nunca se hubieran cortado */
+      .gp__stage {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        translate: -50% -50%;
+        height: 104%;
+        aspect-ratio: 944 / 1129;
+      }
+
+      .gp__lay {
+        position: absolute;
+        left: 0;
+        width: 100%;
+        will-change: transform;
+        transform: translate3d(
+          calc(var(--px) * var(--d)),
+          calc(var(--py) * var(--d)),
+          0
+        );
+      }
+      .gp__lay img {
+        display: block;
+        width: 100%;
+        height: auto;
+        user-select: none;
+        transform-origin: 50% 85%;
+      }
+
+      .gp__lay--fig {
+        top: 0;
+        --d: 1;
+        /* la sombra la proyecta el alfa del recorte: es lo que asienta a la
+           figura sobre el ambiente en vez de dejarla flotando */
+        filter: drop-shadow(0 30px 46px rgba(0, 0, 0, 0.6));
+      }
+      .gp__lay--fig img {
+        animation: layerSway 13s ease-in-out infinite;
+      }
+
+      /* el terreno entero —loma, pradera y bajo del hábito— en una sola capa: si
+         la loma fuera con la figura y la pradera aquí, el suelo se partiría en
+         dos y la loma quedaría de bloque suelto. Su profundidad es sólo un poco
+         mayor que la de la figura porque comparten el corte del hábito: mucho
+         desfase y la costura se abriría */
+      .gp__lay--near {
+        top: 55%;
+        --d: 1.45;
+        z-index: 2;
+      }
+      .gp__lay--near img {
+        transform-origin: 50% 100%;
+        animation: layerGrass 8.5s ease-in-out infinite;
+      }
+      /* los parches de hierba que prolongan el terreno. Van a su tamaño real
+         —el recorte es el 42 % del ancho de la foto y aquí ocupa lo mismo—,
+         porque ampliarlos deshacía el detalle. Cada uno se corre 38 % hacia
+         fuera (así se solapan un 4 %) y sube o baja 16 %, que es la pendiente
+         de la foto: el suelo asciende a la izquierda y cae a la derecha.
+         `translate`/`rotate` van aparte de `transform` a propósito: así el
+         vaivén del pasto no pisa la colocación */
+      .gp__patch {
+        position: absolute;
+        width: 42%;
+        animation-delay: calc(var(--i) * -1.7s);
+      }
+      .gp__patch--l {
+        right: calc(24% + var(--i) * 38%);
+        top: calc(8% - var(--i) * 16%);
+        rotate: calc(var(--i) * -1.1deg);
+      }
+      .gp__patch--r {
+        left: calc(28% + var(--i) * 38%);
+        top: calc(22% + var(--i) * 16%);
+        rotate: calc(var(--i) * -1.1deg);
+      }
+      /* el volteo rompe el patrón: son ocho copias del mismo pedazo de hierba */
+      .gp__patch--flip {
+        scale: -1 1;
+      }
+
+      /* --- partículas -------------------------------------------------------
+         Tres bancos: el de atrás casi quieto, el de delante grande y
+         desenfocado. Al moverse con el puntero a distinta velocidad que las
+         capas de foto, el aire deja de ser plano. */
+      .gp__dust {
+        position: absolute;
+        inset: 0;
+      }
+      .gp__dust span {
+        position: absolute;
+        border-radius: 50%;
+        background: rgb(var(--dust));
+        animation-name: float;
+        animation-timing-function: ease-in-out;
+        animation-iteration-count: infinite;
+      }
+      .gp__lay--dust-back {
+        inset: -10%;
+        width: auto;
+        --d: 0.3;
+      }
+      .gp__dust--back span {
+        filter: blur(0.4px);
+        box-shadow: 0 0 6px rgba(var(--dust), 0.5);
+      }
+      .gp__lay--dust-front {
+        inset: -14%;
+        width: auto;
+        z-index: 4;
+        --d: 3.2;
+      }
+      .gp__dust--front span {
+        filter: blur(2.5px);
+        transform: scale(2.4);
+        animation-name: floatFront;
+        box-shadow: 0 0 14px rgba(var(--dust), 0.55);
+      }
+
+      /* la aparición: sale de la nada al acercarse el cursor, entre las flores y
+         a la altura de la mano abierta. No lleva modo de fusión: el WebP que
+         genera `tools/build_apparition.py` ya trae alfa de verdad, así que se
+         compone como cualquier imagen y no arrastra el negro del GIF */
+      .gp__lay--apparition {
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 3;
+        --d: 1.9;
+        pointer-events: none;
+      }
+      .gp__lay--apparition img {
+        position: absolute;
+        left: 17%;
+        top: 62%;
+        width: clamp(140px, 18vw, 300px);
+        translate: -50% -50%;
+        opacity: calc(var(--ap, 0) * 0.85);
+        /* sin `drop-shadow`: sobre un tramado tan disperso el navegador lo pinta
+           sobre la caja del <img> y se ve el rectángulo.
+           La máscara desvanece esa misma caja: aunque el WebP llegue con alfa
+           limpio, nada termina en el borde del elemento */
+        -webkit-mask-image: radial-gradient(closest-side, #000 58%, transparent 100%);
+        mask-image: radial-gradient(closest-side, #000 58%, transparent 100%);
+      }
+
+      /* --- efectos --------------------------------------------------------- */
+      .gp__grain {
+        position: absolute;
+        inset: -50%;
+        z-index: 5;
+        pointer-events: none;
+        opacity: 0.12;
+        mix-blend-mode: overlay;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+        animation: grainShift 0.7s steps(4) infinite;
+      }
+
+      .gp__vignette {
+        position: absolute;
+        inset: 0;
+        z-index: 6;
+        pointer-events: none;
+        background:
+          radial-gradient(120% 85% at 50% 45%, transparent 45%, rgba(3, 6, 4, 0.72) 100%),
+          linear-gradient(180deg, rgba(3, 6, 4, 0.62) 0%, transparent 26%, transparent 62%, rgba(3, 6, 4, 0.78) 100%);
+      }
+
+      @keyframes layerSway {
+        33% {
+          transform: rotate(0.22deg) translate3d(0.35%, -0.3%, 0);
+        }
+        66% {
+          transform: rotate(-0.18deg) translate3d(-0.3%, 0.15%, 0);
+        }
+      }
+      @keyframes layerGrass {
+        30% {
+          transform: skewX(0.5deg) scaleY(1.012);
+        }
+        70% {
+          transform: skewX(-0.7deg) scaleY(0.996);
+        }
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translate3d(0, 0, 0);
+        }
+        50% {
+          transform: translate3d(var(--drift), -18vh, 0);
+        }
+      }
+      /* el polvo de delante ya viene escalado: su vaivén conserva la escala */
+      @keyframes floatFront {
+        0%,
+        100% {
+          transform: translate3d(0, 0, 0) scale(2.4);
+        }
+        50% {
+          transform: translate3d(var(--drift), -14vh, 0) scale(2.4);
+        }
+      }
+      @keyframes hazeDrift {
+        50% {
+          transform: translate3d(3%, -2%, 0) scale(1.08);
+        }
+      }
+      @keyframes grainShift {
+        0% {
+          transform: translate3d(0, 0, 0);
+        }
+        25% {
+          transform: translate3d(-6%, 3%, 0);
+        }
+        50% {
+          transform: translate3d(4%, -5%, 0);
+        }
+        75% {
+          transform: translate3d(-3%, -2%, 0);
+        }
+      }
+
+      /* --- textos ---------------------------------------------------------- */
+      .note {
+        position: absolute;
+        z-index: 50;
+      }
+      .note p {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.82);
+        line-height: 1.625;
+        text-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+      }
+      .note--left {
+        display: none;
+        bottom: 3.5rem;
+        left: 2.5rem;
+        max-width: 260px;
+      }
+      .note--left p {
+        font-size: 0.875rem;
+      }
+      .note--right {
+        bottom: 2.5rem;
+        left: 1.25rem;
+        right: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+      .note--right p {
+        font-size: 0.75rem;
+      }
+      @media (min-width: 640px) {
+        .note--left {
+          display: block;
+        }
+        .note--right {
+          bottom: 6rem;
+          left: auto;
+          right: 2.5rem;
+          max-width: 260px;
+          gap: 1.25rem;
+        }
+        .note--right p {
+          font-size: 0.875rem;
+        }
+      }
+      @media (min-width: 768px) {
+        .note--left {
+          left: 3.5rem;
+        }
+        .note--right {
+          right: 3.5rem;
+        }
+      }
+
+      .cta {
+        border: 0;
+        cursor: pointer;
+        background: #6f9c4e;
+        color: #f7fbf2;
+        font-size: 0.875rem;
+        font-weight: 500;
+        padding: 0.75rem 1.75rem;
+        border-radius: 999px;
+        transition: all 0.25s ease;
+      }
+      .cta:hover {
+        background: #5f8a41;
+        transform: scale(1.03);
+        box-shadow: 0 10px 15px -3px rgba(111, 156, 78, 0.35);
+      }
+      .cta:active {
+        transform: scale(0.95);
+      }
+
+      /* --- nav ------------------------------------------------------------- */
+      .nav {
+        position: fixed;
+        z-index: 100;
+        top: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem;
+      }
+      @media (min-width: 640px) {
+        .nav {
+          padding: 1.25rem;
+        }
+      }
+      .nav__brand {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+      }
+      .nav__word {
+        color: #fff;
+        font-size: 1.5rem;
+        font-style: italic;
+      }
+      /* la píldora va arriba a la derecha, no centrada: es lo único que lleva
+         el header aparte del wordmark */
+      .nav__pill {
+        display: none;
+        background: rgba(255, 255, 255, 0.14);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        border-radius: 999px;
+        padding: 0.5rem;
+        align-items: center;
+        gap: 0.25rem;
+      }
+      .nav__item {
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        color: rgba(255, 255, 255, 0.8);
+        padding: 0.375rem 1rem;
+        border-radius: 999px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        transition: background-color 0.2s ease, color 0.2s ease;
+      }
+      .nav__item:hover {
+        background: rgba(255, 255, 255, 0.2);
+        color: #fff;
+      }
+      .nav__item--active {
+        color: #fff;
+      }
+      .nav__burger {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        padding: 0.5rem;
+      }
+      .nav__burger span {
+        display: block;
+        width: 22px;
+        height: 2px;
+        background: #fff;
+      }
+      @media (min-width: 768px) {
+        .nav__pill {
+          display: flex;
+        }
+        .nav__burger {
+          display: none;
+        }
+      }
+
+      /* --- entrada --------------------------------------------------------- */
+      @keyframes heroReveal {
+        0% {
+          opacity: 0;
+          transform: translateY(28px);
+          filter: blur(12px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+          filter: blur(0);
+        }
+      }
+      @keyframes heroFadeUp {
+        0% {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .hero-anim {
+        opacity: 0;
+        animation-fill-mode: forwards;
+        animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .hero-reveal {
+        animation-name: heroReveal;
+        animation-duration: 1.1s;
+      }
+      .hero-fade {
+        animation-name: heroFadeUp;
+        animation-duration: 1s;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .hero-anim {
+          animation: none;
+          opacity: 1;
+        }
+        .gp__lay img,
+        .gp__dust span,
+        .gp__haze,
+        .gp__grain {
+          animation: none;
+        }
+        /* sin movimiento no hay foco que perseguir: se ven las dos escenas,
+           la viva a media opacidad */
+        .gp__stack--reveal {
+          -webkit-mask-image: none;
+          mask-image: none;
+          opacity: 0.45;
+        }
+      }
+
+      /* --- interruptor de la música ---------------------------------------- */
+      .sound {
+        position: absolute;
+        z-index: 60;
+        left: 1.25rem;
+        top: 5rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(10px);
+        color: rgba(255, 255, 255, 0.72);
+        padding: 0.45rem 0.9rem 0.45rem 0.75rem;
+        font-size: 0.7rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+      }
+      .sound:hover {
+        color: #fff;
+        border-color: rgba(255, 255, 255, 0.4);
+        background: rgba(255, 255, 255, 0.1);
+      }
+      @media (min-width: 640px) {
+        .sound {
+          left: 2.5rem;
+          top: auto;
+          bottom: 3.5rem;
+        }
+      }
+      @media (min-width: 768px) {
+        .sound {
+          left: 3.5rem;
+        }
+      }
+      /* la pradera de la izquierda ya ocupa el pie: en pantalla ancha el texto
+         baja para no chocar con el interruptor */
+      @media (min-width: 640px) {
+        .note--left {
+          bottom: 7.5rem;
+        }
+      }
+
+      /* las barras hacen de icono y de indicador: quietas en pausa, bailando
+         mientras suena */
+      .sound__bars {
+        display: flex;
+        align-items: flex-end;
+        gap: 2px;
+        height: 12px;
+      }
+      .sound__bars i {
+        width: 2px;
+        height: 3px;
+        background: currentColor;
+        border-radius: 1px;
+        transition: height 0.2s ease;
+      }
+      .sound[aria-pressed='true'] {
+        color: #9fd07a;
+        border-color: rgba(159, 208, 122, 0.45);
+      }
+      .sound[aria-pressed='true'] .sound__bars i {
+        animation: bars 1.1s ease-in-out infinite;
+      }
+      .sound__bars i:nth-child(2) {
+        animation-delay: 0.18s;
+      }
+      .sound__bars i:nth-child(3) {
+        animation-delay: 0.36s;
+      }
+      .sound__bars i:nth-child(4) {
+        animation-delay: 0.54s;
+      }
+      @keyframes bars {
+        0%,
+        100% {
+          height: 3px;
+        }
+        50% {
+          height: 12px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sound[aria-pressed='true'] .sound__bars i {
+          animation: none;
+          height: 8px;
+        }
+      }
+
+      /* el control de la colección, sobre la escena y con la paleta del jardín */
+      .sylva .heronav {
+        --ink: #fff;
+        --accent: #9fd07a;
+        z-index: 60;
+      }
+      /* en vertical el control se sube, y ahí arriba está el wordmark: se aparta
+         por debajo de la nav (el selector lleva `body` para ganarle al estilo
+         del propio componente, que es igual de específico) */
+      @media (orientation: portrait) {
+        body.sylva .heronav {
+          top: 4.75rem;
+        }
+      }
+    </style>
+
+    <script>
+      // La música no arranca sola: los navegadores lo bloquean y, además, sonido
+      // sin pedirlo es una emboscada. El botón la enciende, y la elección se
+      // recuerda para la próxima visita — pero ni aun recordada suena hasta que
+      // haya un gesto, que es lo que exige la política de autoplay.
+      const KEY = 'sylvarium:sound';
+      const audio = document.querySelector('[data-theme]');
+      const button = document.querySelector('[data-sound]');
+
+      if (audio instanceof HTMLAudioElement && button instanceof HTMLButtonElement) {
+        let fade = 0;
+
+        // entra y sale con un fundido de un segundo: un corte seco en un bucle
+        // tan tranquilo se oye como un golpe
+        const ramp = (to) => {
+          clearInterval(fade);
+          fade = setInterval(() => {
+            const step = to > audio.volume ? 0.04 : -0.04;
+            audio.volume = Math.min(1, Math.max(0, audio.volume + step));
+            if (Math.abs(audio.volume - to) < 0.045) {
+              audio.volume = to;
+              clearInterval(fade);
+              if (to === 0) audio.pause();
+            }
+          }, 40);
+        };
+
+        const set = (on) => {
+          button.setAttribute('aria-pressed', String(on));
+          button.setAttribute('aria-label', on ? 'Quitar la música' : 'Poner la música');
+          localStorage.setItem(KEY, on ? 'on' : 'off');
+          if (on) {
+            audio.volume = 0;
+            audio.play().then(() => ramp(0.45)).catch(() => set(false));
+          } else {
+            ramp(0);
+          }
+        };
+
+        button.addEventListener('click', () => {
+          set(button.getAttribute('aria-pressed') !== 'true');
+        });
+
+        // si ya dijo que sí otra vez, se enciende al primer gesto de la página
+        if (localStorage.getItem(KEY) === 'on') {
+          const wake = () => set(true);
+          addEventListener('pointerdown', wake, { once: true });
+          addEventListener('keydown', wake, { once: true });
+        }
+
+        // pestaña en segundo plano: se calla y vuelve al volver
+        document.addEventListener('visibilitychange', () => {
+          if (button.getAttribute('aria-pressed') !== 'true') return;
+          if (document.hidden) audio.pause();
+          else audio.play().catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>

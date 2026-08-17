@@ -1,0 +1,8 @@
+# Raíz propia del workspace: sin esto pnpm sube hasta ~/pnpm-workspace.yaml y
+# trata el home como raíz, así que no instala ni escribe lock aquí.
+packages:
+  - '.'
+
+# esbuild (vía astro/vite) necesita ejecutar su script de instalación
+allowBuilds:
+  esbuild: true
