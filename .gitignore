@@ -3,7 +3,7 @@ dist/
 .astro/
 
 # el WAV intermedio del tema del hero 05; los .ogg/.mp3 sí van al repo
-public/media/3-hero/sylvarium.wav
+public/media/4-jardin/sylvarium.wav
 
 .DS_Store
 *.log

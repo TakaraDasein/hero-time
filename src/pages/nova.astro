@@ -1,0 +1,38 @@
+---
+import NovaLanding from '../components/NovaLanding.tsx';
+import HeroNav from '../components/HeroNav.astro';
+import '../styles/nova.css';
+
+/**
+ * Hero 08 — NovaAI. A diferencia del resto de la colección esto no cabe en el
+ * chasis de `Hero.astro`: la técnica es el scroll, así que la página mide más de
+ * una pantalla y el hero es sólo su primera sección. Todo vive en la isla de
+ * React porque el fondo, el progreso y los bloques que aparecen comparten el
+ * mismo cronómetro; aquí quedan la tipografía y el control de la colección.
+ */
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NOVA_AI — Today AI Aligns With Bold Dreams</title>
+    <meta
+      name="description"
+      content="Hero experimental: el fondo no se reproduce, se rebobina con el scroll — cada píxel de página avanza un fotograma."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    />
+  </head>
+
+  <body class="nova">
+    <NovaLanding client:load />
+    <HeroNav slug="nova" />
+  </body>
+</html>

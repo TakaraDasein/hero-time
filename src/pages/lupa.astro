@@ -3,7 +3,7 @@ import Hero from '../layouts/Hero.astro';
 import LensReveal from '../components/LensReveal.tsx';
 
 /**
- * Assets en `public/media/2-hero/`:
+ * Assets en `public/media/2-lupa/`:
  *   video.mp4   el clip vivo, lo que se ve dentro de la lente
  *   still.jpg   la imagen congelada que cubre el hero (opcional: si falta, se
  *               usa el primer fotograma del vídeo)
@@ -14,18 +14,18 @@ import LensReveal from '../components/LensReveal.tsx';
 <Hero
   slug="lupa"
   description="Hero experimental: una imagen congelada que sólo se levanta bajo una lente de vidrio que sigue al cursor."
-  poster="/media/2-hero/planet-dead.jpeg"
+  poster="/media/2-lupa/planet-dead.jpeg"
 >
   <Fragment slot="head">
-    <link rel="preload" as="image" href="/media/2-hero/planet-dead.jpeg" />
-    <link rel="preload" as="fetch" href="/media/2-hero/planeta-life.mp4" crossorigin />
+    <link rel="preload" as="image" href="/media/2-lupa/planet-dead.jpeg" />
+    <link rel="preload" as="fetch" href="/media/2-lupa/planeta-life.mp4" crossorigin />
   </Fragment>
 
   <LensReveal
     client:load
-    still="/media/2-hero/planet-dead.jpeg"
-    video="/media/2-hero/planeta-life.mp4"
-    poster="/media/2-hero/planet-dead.jpeg"
+    still="/media/2-lupa/planet-dead.jpeg"
+    video="/media/2-lupa/planeta-life.mp4"
+    poster="/media/2-lupa/planet-dead.jpeg"
     alt="Escena congelada; bajo una lente que sigue al cursor, la misma escena sigue viva"
     radius={0.22}
     zoom={1.6}

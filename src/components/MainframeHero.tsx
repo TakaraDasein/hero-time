@@ -1,18 +1,34 @@
 import { useEffect, useRef, useState } from 'react';
 
 /**
- * Hero 05 — Mainframe. El fondo es un vídeo que no se reproduce solo: se
- * rebobina y avanza con el movimiento horizontal del ratón, como una manivela.
+ * Hero 05 — Mainframe. El personaje mira hacia donde está el cursor: a la
+ * izquierda de la pantalla gira a la izquierda, a la derecha gira a la derecha y
+ * por el centro —donde está su cuerpo— se queda de frente. Manda la posición del
+ * cursor, no su recorrido, así que la cabeza no se queda descolocada después de
+ * un barrido rápido.
  *
+ * Antes esto era un MP4 remoto de 4,4 MB al que se le movía el `currentTime`.
  * Buscar en un vídeo es asíncrono y no admite cola: si se pide un `currentTime`
  * nuevo mientras el anterior no ha terminado, el navegador descarta saltos y la
- * imagen se atasca. Por eso aquí sólo hay un salto en vuelo: el `mousemove`
- * acumula el destino en una referencia y, cuando llega `seeked`, se pide el
- * siguiente si el destino se ha movido.
+ * imagen se atasca. Aquí ya no hay vídeo: son 49 fotogramas webp locales
+ * (1,5 MB en total) recortados a la caja del personaje, que se pintan en un
+ * `<canvas>`. Cambiar de fotograma es un `drawImage`, así que el arrastre no
+ * tiene latencia ni se traga saltos.
+ *
+ * La pared de fondo no viaja en las imágenes: es el degradado radial de la
+ * página, con los mismos grises del plató. Los fotogramas llevan los bordes
+ * plumeados con una máscara para que la caja del recorte no se vea.
+ *
+ * Sin ratón (móvil, tableta) o con `prefers-reduced-motion` no se descarga la
+ * secuencia entera: sólo el fotograma de reposo, ~30 KB. El resto entra al
+ * primer `pointermove` de tipo `mouse`, no antes.
  */
-const SENSITIVITY = 0.8;
-const VIDEO =
-  'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260530_042513_df96a13b-6155-4f6e-8b93-c9dee66fba08.mp4';
+const FRAMES = 49;
+const STILL = 25; // el fotograma de frente, el que se usa como reposo
+const CENTER = STILL - 1; // el mismo, como índice del array
+const EASE = 0.16; // suavizado por fotograma: la cabeza llega con un poco de retraso
+const PLATEAU = 1.45; // >1 achata la curva por el centro: alrededor del cuerpo mira de frente
+const src = (n: number) => `/media/5-mainframe/frames/${String(n).padStart(2, '0')}.webp`;
 
 const NAV = ['Labs', 'Studio', 'Openings', 'Shop'];
 const EMAIL = 'hello@mainframe.co';
@@ -55,14 +71,14 @@ function CopyIcon() {
 }
 
 export default function MainframeHero() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const target = useRef(0);
-  const seeking = useRef(false);
-  const prevX = useRef<number | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const frames = useRef<HTMLImageElement[]>([]);
+  const index = useRef(CENTER);
+  const target = useRef(CENTER);
+  const raf = useRef(0);
 
   const [menu, setMenu] = useState(false);
   const [ready, setReady] = useState(false);
-  const [copied, setCopied] = useState(false);
   const { displayed, done } = useTypewriter(TYPED);
 
   // las píldoras entran solas a los 400 ms: no esperan al teletipo, que tarda
@@ -73,41 +89,102 @@ export default function MainframeHero() {
   }, []);
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-    const step = () => {
-      if (!video.duration) return;
-      if (Math.abs(video.currentTime - target.current) < 0.01) {
-        seeking.current = false;
-        return;
+    // el canvas se dimensiona con el primer fotograma y luego lo escala el CSS,
+    // igual que haría con un <img>: así no hay que llevar cuentas de DPR
+    let painted = -1;
+    const paint = () => {
+      const n = Math.round(index.current);
+      const img = frames.current[n];
+      if (!img?.complete || !img.naturalWidth) return;
+      if (canvas.width !== img.naturalWidth) {
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
       }
-      seeking.current = true;
-      video.currentTime = target.current;
+      if (n === painted) return;
+      ctx.drawImage(img, 0, 0);
+      painted = n;
     };
 
-    const onMove = (ev: MouseEvent) => {
-      if (!video.duration) return;
-      if (prevX.current === null) {
-        prevX.current = ev.clientX;
+    // el bucle persigue el objetivo con un lerp y se apaga solo al llegar: la
+    // cabeza gira con algo de inercia en vez de saltar al fotograma exacto
+    const tick = () => {
+      const gap = target.current - index.current;
+      if (Math.abs(gap) < 0.01) {
+        index.current = target.current;
+        raf.current = 0;
+        paint();
         return;
       }
-      const delta = ev.clientX - prevX.current;
-      prevX.current = ev.clientX;
-
-      const offset = (delta / window.innerWidth) * SENSITIVITY * video.duration;
-      target.current = Math.min(video.duration, Math.max(0, target.current + offset));
-      if (!seeking.current) step();
+      index.current += gap * EASE;
+      paint();
+      raf.current = requestAnimationFrame(tick);
+    };
+    const schedule = () => {
+      if (!raf.current) raf.current = requestAnimationFrame(tick);
     };
 
-    window.addEventListener('mousemove', onMove, { passive: true });
-    video.addEventListener('seeked', step);
+    const load = (n: number, onLoad?: () => void) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = src(n);
+      if (onLoad) img.addEventListener('load', onLoad, { once: true });
+      frames.current[n - 1] = img;
+      return img;
+    };
+
+    // el de reposo primero, para tener algo en pantalla cuanto antes
+    load(STILL, schedule);
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return () => cancelAnimationFrame(raf.current);
+    }
+
+    // El resto de la secuencia no se pide hasta que se mueve un ratón de verdad:
+    // así un móvil se queda en los ~30 KB del fotograma de reposo, y no hay que
+    // adivinar el dispositivo con `(hover: hover)` — que además los navegadores
+    // headless declaran mal.
+    let loaded = false;
+    const loadRest = () => {
+      if (loaded) return;
+      loaded = true;
+      // desde el centro hacia fuera: los vecinos del reposo son los primeros que hacen falta
+      const rest = Array.from({ length: FRAMES }, (_, i) => i + 1)
+        .filter((n) => n !== STILL)
+        .sort((a, b) => Math.abs(a - STILL) - Math.abs(b - STILL));
+      const idle = (cb: () => void) =>
+        'requestIdleCallback' in window ? requestIdleCallback(cb) : setTimeout(cb, 1);
+      idle(() => rest.forEach((n) => load(n)));
+    };
+
+    // La posición del cursor manda, no su recorrido: a la izquierda de la
+    // pantalla mira a la izquierda, a la derecha mira a la derecha y por el
+    // centro —donde está el cuerpo— se queda de frente.
+    const onMove = (ev: PointerEvent) => {
+      if (ev.pointerType !== 'mouse') return;
+      loadRest();
+
+      const t = (ev.clientX / window.innerWidth) * 2 - 1; // -1 izquierda, +1 derecha
+      const eased = Math.sign(t) * Math.abs(t) ** PLATEAU;
+      target.current = Math.min(
+        FRAMES - 1,
+        Math.max(0, CENTER + eased * ((FRAMES - 1) / 2)),
+      );
+      schedule();
+    };
+
+    window.addEventListener('pointermove', onMove, { passive: true });
     return () => {
-      window.removeEventListener('mousemove', onMove);
-      video.removeEventListener('seeked', step);
+      window.removeEventListener('pointermove', onMove);
+      cancelAnimationFrame(raf.current);
     };
   }, []);
 
+  const [copied, setCopied] = useState(false);
   const copy = () => {
     navigator.clipboard?.writeText(EMAIL).then(
       () => {
@@ -120,15 +197,12 @@ export default function MainframeHero() {
 
   return (
     <>
-      <video
-        ref={videoRef}
-        className="fixed inset-0 z-0 h-full w-full object-cover"
-        style={{ objectPosition: '70% center' }}
-        src={VIDEO}
-        muted
-        playsInline
-        preload="auto"
-      />
+      {/* el personaje: centrado, pegado al borde inferior y sin recortar nunca */}
+      <canvas ref={canvasRef} className="mainframe-figure" aria-hidden="true" />
+      <p className="sr-only">
+        Un hombre con un monitor de ordenador antiguo por cabeza, de frente sobre una pared gris; al
+        mover el ratón a un lado o a otro, la cabeza gira.
+      </p>
 
       {/* --- barra --------------------------------------------------------- */}
       <nav className="fixed inset-x-0 top-0 z-10 flex items-center justify-between px-5 py-4 sm:px-8 sm:py-5">

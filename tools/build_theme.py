@@ -4,7 +4,7 @@
     pip install numpy      (y ffmpeg en el PATH)
     python tools/build_theme.py
 
-Escribe `public/media/3-hero/sylvarium.ogg` y `.mp3` (el mismo bucle, dos
+Escribe `public/media/4-jardin/sylvarium.ogg` y `.mp3` (el mismo bucle, dos
 formatos, porque no todos los navegadores comparten codec).
 
 Las voces son las de un chip de 8/16 bits, sin muestras: dos ondas de pulso con
@@ -31,7 +31,7 @@ BEAT = 60.0 / BPM
 BAR = 4 * BEAT
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-OUT = os.path.join(ROOT, "public", "media", "3-hero", "sylvarium")
+OUT = os.path.join(ROOT, "public", "media", "4-jardin", "sylvarium")
 
 # fa lidio: la cuarta aumentada (si natural sobre fa) es la nota que suena a
 # cuento. Los grados van en semitonos desde fa

@@ -6,10 +6,11 @@ import HeroNav from '../components/HeroNav.astro';
  * Hero 03 — marca propia (Lithos), fuera del layout común: nav fija con pill,
  * wordmark en Playfair itálica y foco que revela una segunda imagen.
  */
-const BG_IMAGE_1 =
-  'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260609_195923_b0ba8ace-1d1d-4f2c-9a28-1ab84b330680.png&w=1280&q=85';
-const BG_IMAGE_2 =
-  'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260609_201152_bba90a12-bf12-459f-91f0-51f237dbaf3b.png&w=1280&q=85';
+// las dos capas viven en `public/media/3-lithos/`: los PNG originales de 4 y
+// 5 MB, recomprimidos a webp de 1440 px (79 y 116 KB). Antes venían de un proxy
+// remoto que las servía a 1280 px por 99 y 138 KB, con ~1 s de espera.
+const BG_IMAGE_1 = '/media/3-lithos/capa-1.webp';
+const BG_IMAGE_2 = '/media/3-lithos/capa-2.webp';
 
 const NAV = ['Field Guides', 'Geology', 'Plans', 'Live Tour'];
 ---

@@ -6,18 +6,18 @@ import BichitoGaze from '../components/BichitoGaze.tsx';
 <Hero
   slug="mirada"
   description="Hero experimental: una imagen fija en la que sólo giran los ojos, siguiendo al cursor."
-  poster="/media/poster.jpg"
+  poster="/media/1-mirada/poster.jpg"
 >
   <Fragment slot="head">
-    <link rel="preload" as="image" href="/media/bichito.webp" />
-    <link rel="preload" as="fetch" href="/media/fondo.mp4" crossorigin />
+    <link rel="preload" as="image" href="/media/1-mirada/bichito.webp" />
+    <link rel="preload" as="fetch" href="/media/1-mirada/fondo.mp4" crossorigin />
   </Fragment>
 
   <BichitoGaze
     client:load
-    fg="/media/bichito.webp"
-    bg="/media/fondo.mp4"
-    poster="/media/poster.jpg"
+    fg="/media/1-mirada/bichito.webp"
+    bg="/media/1-mirada/fondo.mp4"
+    poster="/media/1-mirada/poster.jpg"
     alt="Bichito peludo sentado en un prado junto a un arroyo; sus ojos siguen al cursor"
   />
 

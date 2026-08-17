@@ -1,0 +1,57 @@
+@import 'tailwindcss';
+
+/* Kanit (300-900) viene de Google Fonts en el <head> de la página. */
+@theme {
+  --font-sans: 'Kanit', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  background: #0c0c0c;
+}
+
+body.jack {
+  font-family: 'Kanit', sans-serif;
+  color: #d7e2ea;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* los titulares no son de un color: son un degradado recortado por la letra */
+.hero-heading {
+  background: linear-gradient(180deg, #646973 0%, #bbccd7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Aquí el control de la colección cruza secciones blancas y negras, así que va
+   en su propia pastilla oscura para leerse sobre las dos. */
+body.jack .heronav {
+  position: fixed;
+  z-index: 50;
+  right: clamp(1rem, 4vw, 2.5rem);
+  bottom: clamp(1rem, 4vw, 2rem);
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(12, 12, 12, 0.72);
+  border: 1px solid rgba(215, 226, 234, 0.18);
+  backdrop-filter: blur(8px);
+  --ink: #d7e2ea;
+  --accent: #d7e2ea;
+}
+@media (orientation: portrait) {
+  body.jack .heronav {
+    top: auto;
+    bottom: 1rem;
+    left: auto;
+  }
+}

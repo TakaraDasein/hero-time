@@ -1,0 +1,37 @@
+---
+import JackPortfolio from '../components/JackPortfolio.tsx';
+import HeroNav from '../components/HeroNav.astro';
+import '../styles/jack.css';
+
+/**
+ * Hero 09 — Jack, 3D creator. Como el 08, esto no cabe en `Hero.astro`: es una
+ * landing de portfolio entera y el hero es su primera pantalla. Todo va en la
+ * isla de React porque las cinco secciones comparten las mismas primitivas de
+ * animación (`JackPrimitives.tsx`).
+ */
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jack — 3D Creator</title>
+    <meta
+      name="description"
+      content="Hero experimental: retrato imantado al cursor, cintas de imágenes movidas por el scroll y tarjetas que se apilan encogiendo."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800;900&display=swap"
+    />
+  </head>
+
+  <body class="jack">
+    <JackPortfolio client:load />
+    <HeroNav slug="jack" />
+  </body>
+</html>

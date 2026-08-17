@@ -4,7 +4,7 @@
     pip install pillow
     python tools/build_3hero_layers.py
 
-Lee `public/media/3-hero/perso-{sin,planta}.jpeg` y escribe, para cada una:
+Lee `assets/src/4-jardin/perso-{sin,planta}.jpeg` y escribe, para cada una:
 
   <nombre>-fig.webp    el personaje recortado (mitad de arriba, sin el fondo negro)
   <nombre>-near.webp   todo el terreno: la loma, la pradera y el bajo del hábito
@@ -33,7 +33,8 @@ import os
 from PIL import Image, ImageChops, ImageFilter
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-SRC = os.path.join(ROOT, "public", "media", "3-hero")
+SRC = os.path.join(ROOT, "assets", "src", "4-jardin")
+OUT = os.path.join(ROOT, "public", "media", "4-jardin")
 
 # la figura vive de arriba hasta aquí; el terreno empieza aquí. Se solapan a
 # propósito: la banda común es la que se funde y esconde el corte
@@ -130,14 +131,14 @@ def build(name: str) -> None:
     src = Image.open(os.path.join(SRC, f"{name}.jpeg")).convert("RGB")
 
     cutout(src, 0.0, FIG_BOTTOM, "bottom").save(
-        os.path.join(SRC, f"{name}-fig.webp"), quality=86, method=5
+        os.path.join(OUT, f"{name}-fig.webp"), quality=86, method=5
     )
     ground = cutout(src, NEAR_TOP, 1.0, "top", NEAR_FEATHER)
-    ground.save(os.path.join(SRC, f"{name}-near.webp"), quality=86, method=5)
-    patch(src).save(os.path.join(SRC, f"{name}-tile.webp"), quality=86, method=5)
+    ground.save(os.path.join(OUT, f"{name}-near.webp"), quality=86, method=5)
+    patch(src).save(os.path.join(OUT, f"{name}-tile.webp"), quality=86, method=5)
 
     for suffix in ("fig", "near", "tile"):
-        path = os.path.join(SRC, f"{name}-{suffix}.webp")
+        path = os.path.join(OUT, f"{name}-{suffix}.webp")
         print(f"{os.path.relpath(path, ROOT):48} {os.path.getsize(path) // 1024:5} KB")
 
 

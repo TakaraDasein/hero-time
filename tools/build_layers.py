@@ -5,9 +5,9 @@
     python tools/build_layers.py ../bichito.mp4 227
 
 Escribe:
-  public/media/fondo.mp4               el prado y el arroyo, en bucle, sin bicho
-  public/media/bichito.webp            el bichito recortado (PNG/WebP con alfa)
-  public/media/poster.jpg              primer fotograma compuesto, para el fallback
+  public/media/1-mirada/fondo.mp4               el prado y el arroyo, en bucle, sin bicho
+  public/media/1-mirada/bichito.webp            el bichito recortado (PNG/WebP con alfa)
+  public/media/1-mirada/poster.jpg              primer fotograma compuesto, para el fallback
   src/data/eyes.json                   geometría de los dos globos oculares
 
 El recorte cubre no sólo la silueta del fotograma elegido, sino todo lo que el
@@ -38,7 +38,7 @@ EYES = [
 ROI = (150, 40, 740, 700)   # zona donde vive el bicho, para no confundirlo con el agua
 
 root = os.path.join(os.path.dirname(__file__), "..")
-media = os.path.join(root, "public", "media")
+media = os.path.join(root, "public", "media", "1-mirada")
 os.makedirs(media, exist_ok=True)
 tmp = tempfile.mkdtemp()
 frames_dir = os.path.join(tmp, "f")

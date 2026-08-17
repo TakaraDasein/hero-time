@@ -4,9 +4,9 @@ import HeroNav from '../components/HeroNav.astro';
 import '../styles/mainframe.css';
 
 /**
- * Hero 05 — Mainframe. Todo el hero vive en la isla de React porque el vídeo de
- * fondo, el menú y el teletipo comparten estado; aquí sólo queda el chasis, las
- * dos tipografías y el control de la colección.
+ * Hero 05 — Mainframe. Todo el hero vive en la isla de React porque la secuencia
+ * de fotogramas, el menú y el teletipo comparten estado; aquí sólo queda el
+ * chasis, la pared, las dos tipografías y el control de la colección.
  */
 ---
 
@@ -18,7 +18,7 @@ import '../styles/mainframe.css';
     <title>Mainframe(R) — creative agency</title>
     <meta
       name="description"
-      content="Hero experimental: el vídeo de fondo no se reproduce, se rebobina con el movimiento horizontal del ratón."
+      content="Hero experimental: el personaje gira con el movimiento horizontal del ratón, fotograma a fotograma."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link
@@ -39,7 +39,51 @@ import '../styles/mainframe.css';
       html,
       body {
         margin: 0;
-        background: #d9d4cc;
+      }
+
+      /* La pared del plató no viaja en los fotogramas: se rehace aquí con los
+         grises muestreados del original (centro #a09e9f, esquinas #858481), así
+         que las imágenes sólo cargan al personaje. */
+      body.mainframe {
+        background: radial-gradient(120% 105% at 50% 32%, #a3a1a1 0%, #96958f 55%, #84837e 100%)
+          no-repeat;
+        background-attachment: fixed;
+      }
+
+      /* El personaje: centrado, apoyado en el borde inferior y nunca recortado.
+         Los bordes van plumeados para que no se vea la caja del recorte contra
+         el degradado; abajo no, porque ahí el cuerpo sale de cuadro. */
+      .mainframe-figure {
+        position: fixed;
+        z-index: 0;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        height: min(88vh, 112vw);
+        width: auto;
+        aspect-ratio: 2010 / 1798;
+        pointer-events: none;
+        -webkit-mask-image: linear-gradient(
+            to right,
+            transparent 0,
+            #000 7%,
+            #000 93%,
+            transparent 100%
+          ),
+          linear-gradient(to bottom, transparent 0, #000 9%, #000 100%);
+        mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%),
+          linear-gradient(to bottom, transparent 0, #000 9%, #000 100%);
+        -webkit-mask-composite: source-in;
+        mask-composite: intersect;
+      }
+
+      /* En vertical el texto se va al pie, así que el personaje tiene que subir:
+         ocupa más de lo ancho y la cabeza queda por encima del bloque de copia. */
+      @media (orientation: portrait) {
+        .mainframe-figure {
+          height: auto;
+          width: 170vw;
+        }
       }
 
       /* el control de la colección va sobre el vídeo, y aquí el fondo es claro:

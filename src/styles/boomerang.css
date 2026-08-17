@@ -1,0 +1,15 @@
+@import 'tailwindcss';
+
+/* Las dos familias vienen de sendos <link> en el <head> de la página; aquí sólo
+   se registran en el tema para tener `font-sans` y `font-serif`. En Tailwind 4 la
+   configuración es esto, no un `tailwind.config.js`. */
+@theme {
+  --font-sans: 'Inter', sans-serif;
+  --font-serif: 'P22 Mackinac W01 Book', Georgia, serif;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
