@@ -4,7 +4,7 @@
     pip install pillow
     python tools/build_apparition.py
 
-Lee `assets/src/4-jardin/12w.gif` y escribe `12w.webp`.
+Lee `assets/src/2-jardin/12w.gif` y escribe `12w.webp`.
 
 El GIF es blanco sobre negro puro: su luminancia ya es su transparencia. En vez
 de dejarlo en `mix-blend-mode: screen` —que borra el negro pero arrastra el gris
@@ -22,8 +22,8 @@ import os
 from PIL import Image, ImageSequence
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-SRC = os.path.join(ROOT, "assets", "src", "4-jardin", "12w.gif")
-OUT = os.path.join(ROOT, "public", "media", "4-jardin", "12w.webp")
+SRC = os.path.join(ROOT, "assets", "src", "2-jardin", "12w.gif")
+OUT = os.path.join(ROOT, "public", "media", "2-jardin", "12w.webp")
 
 LO, HI = 26, 150          # rampa del alfa sobre el brillo del GIF
 TINT = (222, 232, 214)    # blanco tirando a verde, el del polvo de la escena

@@ -14,27 +14,20 @@ pnpm build
 
 | # | Ruta | Técnica |
 |---|------|---------|
-| 01 | `/mirada` | canvas 2d · los ojos de un fotograma quieto giran hacia el cursor |
-| 02 | `/lupa` | webgl · lente de vidrio que descubre el vídeo bajo una imagen congelada |
-| 03 | `/lithos` | css · foco de máscara radial que revela una segunda imagen |
-| 04 | `/jardin` | capas recortadas · parallax de puntero y foco que revela |
-| 05 | `/mainframe` | secuencia de fotogramas indexada por la posición del cursor |
-| 06 | `/letra` | css 3d · letras que voltean y se desvanecen al cambiar de palabra |
-| 07 | `/boomerang` | vídeo capturado a fotogramas y reproducido en ping-pong |
-| 08 | `/nova` | vídeo rebobinado por la posición del scroll |
-| 09 | `/jack` | imán de cursor · cintas movidas por el scroll · tarjetas apiladas |
-| 10 | `/mostar` | scroll cinematográfico · escena pegada con capas en parallax |
+| 01 | `/lithos` | css · foco de máscara radial que revela una segunda imagen |
+| 02 | `/jardin` | capas recortadas · parallax de puntero y foco que revela |
+| 03 | `/mainframe` | fotogramas de un giro de cabeza indexados por el cursor |
+| 04 | `/boomerang` | vídeo capturado a fotogramas y reproducido en ping-pong |
+| 05 | `/jack` | imán de cursor, cintas por scroll y tarjetas apiladas |
+| 06 | `/mostar` | scroll cinematográfico sobre una escena pegada |
 
 ## Añadir un hero
 
 1. Una entrada en `src/data/experiments.ts` — es la única fuente de verdad: de ahí
    salen el índice y el control de navegación. Con `ready: false` la plaza queda
    reservada, visible y sin enlace.
-2. Una página `src/pages/<slug>.astro`. Si el hero comparte la tipografía de la
-   colección, se envuelve en `src/layouts/Hero.astro` (props `slug`, `description`,
-   `poster`; slots `head`, `copy`, `meta`), que ya trae el scrim, el texto y el
-   `<HeroNav />`. Si trae marca propia — como Lithos — se escribe suelta y sólo se
-   le añade `<HeroNav slug="…" />`.
+2. Una página `src/pages/<slug>.astro`, suelta: cada hero trae su propia marca,
+   su tipografía y su CSS. Lo único común es `<HeroNav slug="…" />`.
 3. El island con la técnica en `src/components/`.
 
 El control de navegación (`src/components/HeroNav.astro`) son enlaces: funciona sin
@@ -42,111 +35,7 @@ JS, y un script corto añade ← / → como atajos.
 
 ---
 
-## 01 · Bichito — la mirada sigue al cursor
-
-Dos capas: **el prado corre en bucle por detrás** y el bichito es un fotograma quieto,
-recortado, al que **sólo se le mueven los ojos**.
-
-### Qué se puede y qué no con este clip
-
-Vale la pena decirlo porque condiciona el enfoque: **en los 240 fotogramas el
-bichito siempre mira a cámara.** Gira la cabeza hacia un lado, parpadea y mueve la
-boca, pero no hay ningún fotograma en el que mire a la izquierda, arriba o abajo.
-Sacar cada dirección de mirada de los fotogramas no es posible: esa información no
-está en el material.
-
-Lo que sí se puede es no inventarse el ojo. En vez de pintar una pupila encima
-—que se nota postiza— se reproyectan los píxeles reales del render.
-
-### Cómo funciona
-
-Todo se compone en un mismo `<canvas>`, en este orden:
-
-1. **Fondo** — `public/media/1-mirada/fondo.mp4`, en bucle desde un `<video>` oculto. Es el
-   clip original con la zona del bicho emborronada: comprime mejor y, si alguna vez
-   asomara un píxel por el borde, parece fondo desenfocado y no un agujero.
-2. **Bichito** — `public/media/1-mirada/bichito.webp`, un fotograma recortado con alfa. El
-   recorte cubre no sólo su silueta en ese fotograma, sino **todo lo que ocupa en
-   cualquier otro**: si no, al correr el fondo asomaría por detrás el bicho original
-   moviéndose. La silueta sale de un grabCut más el mapa de movimiento temporal del
-   clip, que resulta ser un molde bastante exacto del bicho.
-3. **Ojos** — cada globo se trata como una **esfera**: para cada píxel del disco
-   visible se calcula su punto sobre la esfera, se le aplica la rotación inversa
-   hacia el cursor y se muestrea (bilineal) el píxel de origen. El iris, el reflejo
-   del paisaje y el brillo son los del render; sólo cambian de sitio, con la
-   compresión en perspectiva correcta hacia los bordes.
-
-Los puntos que al girar caerían en la cara oculta de la esfera se pegan al borde del
-disco, y el recorte va con borde suave para que la costura la tapen el párpado y las
-pestañas.
-
-### Detalles de implementación
-
-- Sólo se recalculan las dos cajas de ojo (~140×110 px de origen cada una). Todo lo
-  que no depende de la mirada —coordenadas de esfera, máscara de borde, píxeles de
-  origen— se precalcula una vez en `Float32Array`s. 61 fps en el equipo de prueba.
-- Giro máximo 13° en horizontal y 9° en vertical: pasado eso el borde estirado se
-  empieza a notar. Muelle exponencial independiente del framerate, y con el cursor
-  pegado al ojo la desviación baja, como en un ojo real.
-- El vídeo se pausa con `IntersectionObserver` (hero fuera de pantalla) y con
-  `visibilitychange` (pestaña oculta).
-- Con `prefers-reduced-motion` el fondo no arranca: queda quieto, y la mirada —que
-  es respuesta directa al gesto del usuario— sigue funcionando.
-- El recorte `cover` usa punto focal: la cara nunca se sale del encuadre, y en
-  vertical sube para dejar sitio al texto.
-- Sin JS el hero es el póster compuesto de fondo con el texto encima.
-
-### Regenerar las capas
-
-Sólo si cambia el clip o el fotograma elegido:
-
-```bash
-pip install opencv-python-headless numpy
-python tools/build_layers.py ../bichito.mp4 227     # ~2 min
-```
-
-Las elipses de los ojos (`EYES`, dentro del script) van **medidas a mano**: es un
-solo fotograma, y el ajuste automático por blob oscuro se come la ceja y las
-pestañas, lo que descentra el giro. Para volver a medirlas con una rejilla:
-
-```bash
-python -c "import cv2;i=cv2.imread('public/media/1-mirada/bichito.webp')[220:370,290:610];\
-           cv2.imwrite('/tmp/g.png',cv2.resize(i,None,fx=2.3,fy=2.3))"
-```
-
-Si cambia el encuadre del bicho, hay que ajustar también `ROI` y los rectángulos de
-inicialización del grabCut.
-
----
-
-## 02 · Lupa — el vídeo debajo de la imagen congelada
-
-`src/components/LensReveal.tsx`. Una imagen fija cubre el hero; alrededor del cursor
-se abre un disco y ahí dentro está el vídeo, vivo.
-
-Las dos capas se componen **en un único fragment shader**, y ésa es la razón de usar
-WebGL: con una máscara CSS la capa de abajo se recorta, pero no se puede curvar el
-muestreo. Aquí, para cada píxel dentro del radio, el disco se trata como una esfera de
-vidrio: se calcula el ángulo de incidencia, se refracta con el índice `ior` y se
-muestrea el vídeo en el punto desplazado. El centro magnifica limpio (`zoom`) y el
-borde estira, con el aro especular pintado en el mismo shader. Los últimos ~3 % del
-radio funden con la imagen fija para que no haya escalón.
-
-- Cursor con muelle exponencial independiente del framerate; el disco abre y cierra al
-  entrar y salir el puntero.
-- Hasta el primer gesto la lente se pasea sola: en táctil es lo único que hay, y en
-  escritorio enseña de qué va el hero.
-- El vídeo se pausa fuera de pantalla (`IntersectionObserver`) y con la pestaña oculta.
-  Con `prefers-reduced-motion` sólo corre mientras la lente está abierta.
-- Si la imagen fija no carga, se usa el primer fotograma del propio vídeo.
-- Sin WebGL2 queda el póster de fondo con el texto encima.
-
-Assets en `public/media/2-lupa/`: `planeta-life.mp4` (vivo) y `planet-dead.jpeg`
-(congelado). Se cambian por props en `src/pages/lupa.astro`.
-
----
-
-## 03 · Lithos — foco que revela una segunda imagen
+## 01 · Lithos — foco que revela una segunda imagen
 
 `src/components/LithosSpotlight.tsx`. Dos fotos apiladas; la de arriba sólo se ve
 dentro de un foco blando que persigue al cursor con el mismo lerp de siempre (0.1 por
@@ -159,14 +48,14 @@ custom properties. La alternativa —repintar la máscara en un `<canvas>` y pas
 entera por frame, así que aquí el trabajo lo hace el compositor.
 
 Es el único hero con marca propia (nav fija, wordmark en Playfair itálica, botón
-naranja). Assets en `public/media/3-lithos/`: `capa-1.webp` y `capa-2.webp`, los dos
+naranja). Assets en `public/media/1-lithos/`: `capa-1.webp` y `capa-2.webp`, los dos
 PNG originales de 4 y 5 MB recomprimidos a webp de 1440 px (79 y 116 KB). Antes
 venían de un proxy remoto que las servía a 1280 px por 99 y 138 KB y ~1 s de espera;
 ahora pesan menos y no dependen de un tercero.
 
 ---
 
-## 04 · Jardín — capas recortadas, parallax y foco
+## 02 · Jardín — capas recortadas, parallax y foco
 
 `src/components/GardenParallax.tsx`. La misma figura dos veces —de piedra y de hoja—
 y el foco del cursor deja ver la viva. Lo que lo separa del 03 es que la escena **no
@@ -202,7 +91,7 @@ pulsa el interruptor —los navegadores bloquean el autoplay, y con razón.
 
 ---
 
-## 05 · Mainframe — el personaje mira hacia el cursor
+## 03 · Mainframe — el personaje mira hacia el cursor
 
 `src/components/MainframeHero.tsx`. Portada de agencia con un personaje que gira la
 cabeza hacia donde está el cursor: a la izquierda de la pantalla mira a la izquierda,
@@ -219,7 +108,7 @@ de donde sale la inercia, y el bucle se apaga solo al llegar.
 Empezó siendo un MP4 remoto de 4,4 MB al que se le movía el `currentTime`. Buscar en
 un vídeo es asíncrono y no admite cola: si se pide un `currentTime` nuevo mientras el
 anterior no ha terminado, el navegador descarta saltos y la imagen se atasca. Ahora no
-hay vídeo: son **49 fotogramas webp** de un giro de cabeza en `public/media/5-mainframe/frames/` (1,5 MB en
+hay vídeo: son **49 fotogramas webp** de un giro de cabeza en `public/media/3-mainframe/frames/` (1,5 MB en
 total) que se pintan en un `<canvas>` con `drawImage`, así que el arrastre no tiene
 latencia ni se traga saltos.
 
@@ -235,7 +124,7 @@ y el resto entra al primer `pointermove` de tipo `mouse`. Un móvil no paga los 
 —y no hace falta adivinar el dispositivo con `(hover: hover)`, que los navegadores
 headless declaran mal.
 
-El original vive fuera de `public/`, en `assets/src/5-mainframe/mainframe.mp4`, para
+El original vive fuera de `public/`, en `assets/src/3-mainframe/mainframe.mp4`, para
 que no se sirva:
 
 ```bash
@@ -249,22 +138,7 @@ su CSS a mano.
 
 ---
 
-## 06 · Letra — la palabra que voltea
-
-`src/components/FlipFadeText.tsx`. Sin foto: aquí el hero es la tipografía. Una
-palabra sustituye a otra volteando letra a letra —entran girando sobre el eje
-horizontal, desenfocadas y escalonadas; salen girando al otro lado.
-
-Es la mecánica del [flip fade text](https://www.vengenceui.com/components/flip-fade-text)
-de VengenceUI, pero sin Framer Motion: la animación son dos keyframes, y **cada letra
-lleva su índice en `--i`**, de donde sale su `animation-delay`. El escalonado no
-cuesta ni un temporizador. React sólo decide qué palabra toca y en qué fase está; los
-tiempos de salida se calculan desde la propia palabra, así que una larga tarda más en
-irse y ninguna se pisa con la siguiente.
-
----
-
-## 07 · Boomerang — el vídeo que va y vuelve
+## 04 · Boomerang — el vídeo que va y vuelve
 
 `src/components/BoomerangVideoBg.tsx`. Portada de una plataforma de IA
 conversacional: marca, titular, una frase, un botón y vídeo a sangre, con el panel
@@ -296,43 +170,7 @@ es `lucide-react`, y sólo por el icono `ArrowRight` de las tres filas.
 
 ---
 
-## 08 · NovaAI — el scroll como cronómetro
-
-`src/components/NovaLanding.tsx` y `src/components/NovaScrollVideo.tsx`. El único de
-la colección que **no cabe en una pantalla**: aquí la técnica es el scroll, así que el
-hero es sólo la primera sección de una landing de agencia —barra fija de vidrio,
-titular, tarjeta de contacto— y después viene una segunda sección con el panel de
-capacidades.
-
-El fondo no se reproduce ni hace bucle: su cronómetro es la barra de scroll.
-`scrollY / (scrollHeight - innerHeight)` da un progreso de 0 a 1, se suaviza con un
-lerp de 0,12 por fotograma —la rueda del ratón llega a golpes y sin eso se nota— y ese
-número es el fotograma que toca.
-
-Llevarlo con `currentTime` va a tirones, por lo mismo que en los heros 05 y 07: el
-seek es asíncrono, sin cola y descarta saltos. Así que un segundo vídeo, fuera de
-pantalla, recorre la película saltando de fotograma en fotograma y guarda hasta 90
-`ImageBitmap` de 960 px de ancho (~30 MB, dos órdenes de magnitud menos que el 07
-porque aquí se muestrea a 12 fps en vez de guardarlo entero). Hasta que esa caché
-está, el `<video>` visible hace de plan B con seeks; cuando llega, el mando pasa al
-`<canvas>` y cada cuadro es un `drawImage`. Tres capas —póster, vídeo, lienzo— que se
-relevan con fundidos de 500 ms, y el `object-fit: cover` del lienzo va a mano
-(escalar por el lado que falte, centrar el recorte).
-
-El `div` de `80vh` entre las dos secciones no es aire de diseño: es el recorrido que
-necesita el scroll para llevar el vídeo del principio al final. Sin él, la película
-entera pasa en el salto de una sección a otra.
-
-Los bloques de texto entran subiendo 2rem con un `IntersectionObserver` por bloque
-(`<Reveal>`, umbral 0,15) y retardos escalonados. Con Tailwind, como el 05 y el 07:
-hoja propia (`src/styles/nova.css`) con Inter registrada en `@theme` para
-`--font-sans` y `--font-mono` —el diseño usa `font-mono` como etiqueta de estilo, no
-para pedir monoespaciada—. El vídeo va en el repo (`public/media/8-nova/`, 10,3 MB), junto al póster y al
-retrato; nada de esta página sale a la red salvo la fuente.
-
----
-
-## 09 · Jack — tres movimientos en una página
+## 05 · Jack — tres movimientos en una página
 
 `src/components/JackPortfolio.tsx` y `src/components/JackPrimitives.tsx`. Portfolio
 de creador 3D, cinco secciones, y a diferencia del resto de la colección no hay
@@ -373,7 +211,7 @@ retrato y los cuatro objetos van a WebP al doble de su tamaño de pantalla (2,5 
 
 ---
 
-## 10 · Mostar — el guion está en el scroll
+## 06 · Mostar — el guion está en el scroll
 
 `src/pages/mostar.astro`. Tres pantallas de historia sobre una escena que **no se
 mueve**: la sección mide `100vh + 3700px` y el plató va en `position: sticky`, así

@@ -3,14 +3,14 @@ import LithosSpotlight from '../components/LithosSpotlight.tsx';
 import HeroNav from '../components/HeroNav.astro';
 
 /**
- * Hero 03 — marca propia (Lithos), fuera del layout común: nav fija con pill,
+ * Hero 01 — marca propia (Lithos): nav fija con pill,
  * wordmark en Playfair itálica y foco que revela una segunda imagen.
  */
-// las dos capas viven en `public/media/3-lithos/`: los PNG originales de 4 y
+// las dos capas viven en `public/media/1-lithos/`: los PNG originales de 4 y
 // 5 MB, recomprimidos a webp de 1440 px (79 y 116 KB). Antes venían de un proxy
 // remoto que las servía a 1280 px por 99 y 138 KB, con ~1 s de espera.
-const BG_IMAGE_1 = '/media/3-lithos/capa-1.webp';
-const BG_IMAGE_2 = '/media/3-lithos/capa-2.webp';
+const BG_IMAGE_1 = '/media/1-lithos/capa-1.webp';
+const BG_IMAGE_2 = '/media/1-lithos/capa-2.webp';
 
 const NAV = ['Field Guides', 'Geology', 'Plans', 'Live Tour'];
 ---

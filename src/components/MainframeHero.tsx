@@ -28,7 +28,7 @@ const STILL = 25; // el fotograma de frente, el que se usa como reposo
 const CENTER = STILL - 1; // el mismo, como índice del array
 const EASE = 0.16; // suavizado por fotograma: la cabeza llega con un poco de retraso
 const PLATEAU = 1.45; // >1 achata la curva por el centro: alrededor del cuerpo mira de frente
-const src = (n: number) => `/media/5-mainframe/frames/${String(n).padStart(2, '0')}.webp`;
+const src = (n: number) => `/media/3-mainframe/frames/${String(n).padStart(2, '0')}.webp`;
 
 const NAV = ['Labs', 'Studio', 'Openings', 'Shop'];
 const EMAIL = 'hello@mainframe.co';

@@ -4,7 +4,7 @@
     pip install pillow
     python tools/build_3hero_layers.py
 
-Lee `assets/src/4-jardin/perso-{sin,planta}.jpeg` y escribe, para cada una:
+Lee `assets/src/2-jardin/perso-{sin,planta}.jpeg` y escribe, para cada una:
 
   <nombre>-fig.webp    el personaje recortado (mitad de arriba, sin el fondo negro)
   <nombre>-near.webp   todo el terreno: la loma, la pradera y el bajo del hábito
@@ -33,8 +33,8 @@ import os
 from PIL import Image, ImageChops, ImageFilter
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-SRC = os.path.join(ROOT, "assets", "src", "4-jardin")
-OUT = os.path.join(ROOT, "public", "media", "4-jardin")
+SRC = os.path.join(ROOT, "assets", "src", "2-jardin")
+OUT = os.path.join(ROOT, "public", "media", "2-jardin")
 
 # la figura vive de arriba hasta aquí; el terreno empieza aquí. Se solapan a
 # propósito: la banda común es la que se funde y esconde el corte

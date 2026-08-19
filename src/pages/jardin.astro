@@ -3,7 +3,7 @@ import GardenParallax from '../components/GardenParallax.tsx';
 import HeroNav from '../components/HeroNav.astro';
 
 /**
- * Hero 04 — misma gramática de marca que Lithos (nav fija con pill, wordmark en
+ * Hero 02 — misma gramática de marca que Lithos (nav fija con pill, wordmark en
  * Playfair itálica, foco que revela una segunda escena), pero la escena ya no es
  * una foto plana: cada una va partida en tres capas que se mueven a distinta
  * velocidad con el puntero.
@@ -12,14 +12,14 @@ import HeroNav from '../components/HeroNav.astro';
  * originales del hero 03.
  */
 const BASE = {
-  fig: '/media/4-jardin/perso-sin-fig.webp',
-  near: '/media/4-jardin/perso-sin-near.webp',
-  tile: '/media/4-jardin/perso-sin-tile.webp',
+  fig: '/media/2-jardin/perso-sin-fig.webp',
+  near: '/media/2-jardin/perso-sin-near.webp',
+  tile: '/media/2-jardin/perso-sin-tile.webp',
 };
 const REVEAL = {
-  fig: '/media/4-jardin/perso-planta-fig.webp',
-  near: '/media/4-jardin/perso-planta-near.webp',
-  tile: '/media/4-jardin/perso-planta-tile.webp',
+  fig: '/media/2-jardin/perso-planta-fig.webp',
+  near: '/media/2-jardin/perso-planta-near.webp',
+  tile: '/media/2-jardin/perso-planta-tile.webp',
 };
 
 const NAW = ['Herbario', 'Especies', 'Campo', 'Archivo'];
@@ -69,7 +69,7 @@ const NAW = ['Herbario', 'Especies', 'Campo', 'Archivo'];
         base={BASE}
         reveal={REVEAL}
         radius={300}
-        apparition="/media/4-jardin/12w.webp"
+        apparition="/media/2-jardin/12w.webp"
         alt="Figura encapuchada con bastón sobre una ladera de flores; bajo el foco del cursor aparece cubierta de hojas y enredaderas"
       />
 
@@ -94,8 +94,8 @@ const NAW = ['Herbario', 'Especies', 'Campo', 'Archivo'];
       </button>
 
       <audio data-theme loop preload="none">
-        <source src="/media/4-jardin/sylvarium.ogg" type="audio/ogg" />
-        <source src="/media/4-jardin/sylvarium.mp3" type="audio/mpeg" />
+        <source src="/media/2-jardin/sylvarium.ogg" type="audio/ogg" />
+        <source src="/media/2-jardin/sylvarium.mp3" type="audio/mpeg" />
       </audio>
 
       <HeroNav slug="jardin" />

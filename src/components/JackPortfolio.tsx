@@ -27,7 +27,7 @@ const BG = '#0C0C0C';
 
 const NAV = ['About', 'Price', 'Projects', 'Contact'];
 
-const MEDIA = '/media/9-jack';
+const MEDIA = '/media/5-jack';
 const PORTRAIT = `${MEDIA}/jack.webp`;
 
 /**

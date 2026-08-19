@@ -2,12 +2,12 @@
    salvo el 05 y el 07.
 
    Las siete fotos de la escena, los tres iconos y la Ogg Medium son locales
-   (`public/media/10-mostar/`). Venían de dos CDN en PNG a 3840 px —42 MB entre
+   (`public/media/6-mostar/`). Venían de dos CDN en PNG a 3840 px —42 MB entre
    todos— y aquí son webp con alfa a 2400 px: 1,3 MB. */
 
 @font-face {
   font-family: 'Ogg Medium';
-  src: url('/media/10-mostar/ogg-medium.woff2') format('woff2');
+  src: url('/media/6-mostar/ogg-medium.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;

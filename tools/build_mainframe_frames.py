@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Los fotogramas del hero 05 (Mainframe), desde el MP4 del plató.
 
-Lee `assets/src/5-mainframe/mainframe.mp4` (97 fotogramas, 3828x2164) y escribe
-`public/media/5-mainframe/frames/NN.webp` más la miniatura del índice,
-`public/media/5-mainframe/card.webp`.
+Lee `assets/src/3-mainframe/mainframe.mp4` (97 fotogramas, 3828x2164) y escribe
+`public/media/3-mainframe/frames/NN.webp` más la miniatura del índice,
+`public/media/3-mainframe/card.webp`.
 
 Tres decisiones, que son las que hacen que esto pese 1,5 MB en vez de 4,4:
 
@@ -30,9 +30,9 @@ from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
-    ROOT, "assets", "src", "5-mainframe", "mainframe.mp4"
+    ROOT, "assets", "src", "3-mainframe", "mainframe.mp4"
 )
-OUT = os.path.join(ROOT, "public", "media", "5-mainframe")
+OUT = os.path.join(ROOT, "public", "media", "3-mainframe")
 FRAMES_DIR = os.path.join(OUT, "frames")
 
 # la caja del personaje en el original, con 130 px de margen; hasta el borde de
